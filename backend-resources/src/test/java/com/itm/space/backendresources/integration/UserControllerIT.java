@@ -1,10 +1,17 @@
 package com.itm.space.backendresources.integration;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.itm.space.backendresources.BaseIntegrationTest;
 import io.restassured.http.ContentType;
+import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
@@ -12,26 +19,12 @@ import static org.hamcrest.Matchers.notNullValue;
 
 class UserControllerIT extends BaseIntegrationTest {
 
+    @Autowired
+    private ObjectMapper objectMapper;
+
     private final String TOKEN = getBearerToken();
+
     private static final String ID = "4de909a6-614c-4d1f-ba6e-240a766f6a70";
-    private static final String BODY_WITH_GOOD_REQUEST = """
-            {
-                "username": "test_user",
-                "email": "test_user@mail.ru",
-                "password": "test_user",
-                "firstName": "Test_user",
-                "lastName": "Test_userTest_user"
-            }
-            """;
-    private static final String BODY_WITH_BAD_REQUEST = """
-            {
-                "username": "test_user",
-                "email": "test_user",
-                "password": "test_user",
-                "firstName": "Test_user",
-                "lastName": "Test_userTest_user"
-            }
-            """;
 
     @Test
     @DisplayName("Метод hello() вернет статус 200 и строку c UUID пользователя")
@@ -48,11 +41,11 @@ class UserControllerIT extends BaseIntegrationTest {
 
     @Test
     @DisplayName("Метод create() вернет статус 200 при успешном сохранении пользователя")
-    void create_givenAuthenticatedUser_whenPostApiUsers_shouldReturnStatusOk() {
+    void create_givenAuthenticatedUser_whenPostApiUsers_shouldReturnStatusOk() throws IOException {
         given()
                 .header("Authorization", TOKEN)
                 .contentType(ContentType.JSON)
-                .body(BODY_WITH_GOOD_REQUEST)
+                .body(jsonMapper("/json/good_request.json"))
                 .when()
                 .post("/api/users")
                 .then()
@@ -62,11 +55,11 @@ class UserControllerIT extends BaseIntegrationTest {
 
     @Test
     @DisplayName("Метод create() вернет статус 400 и ответ с невалидным полем и описанием ошибки")
-    void create_givenAuthenticatedUser_whenPostApiUsers_shouldReturnBedRequest() {
+    void create_givenAuthenticatedUser_whenPostApiUsers_shouldReturnBedRequest() throws IOException {
         given()
                 .header("Authorization", TOKEN)
                 .contentType(ContentType.JSON)
-                .body(BODY_WITH_BAD_REQUEST)
+                .body(jsonMapper("/json/bad_request.json"))
                 .when()
                 .post("/api/users")
                 .then()
@@ -100,5 +93,11 @@ class UserControllerIT extends BaseIntegrationTest {
                 .get("/api/users/" + " ")
                 .then()
                 .statusCode(is(404));
+    }
+
+    private Map<String, Object> jsonMapper(String path) throws IOException {
+        Resource resource = new ClassPathResource(path);
+        return objectMapper.readValue(resource.getInputStream(), new TypeReference<>() {
+        });
     }
 }
