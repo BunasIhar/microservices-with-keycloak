@@ -39,3 +39,5 @@ X
 pom.xml,4\4\442292b8a7efeabbe4cc176709b833b1792140ec
 O
 microservices-with-keycloak.iml,1\0\101b0c7ed8f89c4d0ad2e52404e3f14e5867f4c1
+i
+9backend-gateway-client/src/main/resources/application.yml,b\8\b88aaccf0e1006f5ff74a508d3a6a1af9445b2f6
